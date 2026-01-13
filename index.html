@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Frog Game</title>
+
+<style>
+    body {
+        margin: 0;
+        background: white;
+        overflow: hidden;
+        font-family: Arial, sans-serif;
+    }
+
+    #counter {
+        position: fixed;
+        top: 20px;
+        left: 20px;
+        color: black;
+        font-size: 24px;
+        z-index: 10;
+    }
+
+    #frog-container {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 5;
+        pointer-events: none;
+    }
+
+    #frog {
+        width: 300px;
+        user-select: none;
+        pointer-events: none;
+    }
+
+    #mouth-link {
+        position: absolute;
+        top: 55%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 32px;
+        color: blue;
+        text-decoration: underline;
+        display: none;
+        z-index: 6;
+        pointer-events: auto;
+    }
+
+    .mosquito {
+        position: absolute;
+        width: 14px;
+        height: 14px;
+        background: black;
+        cursor: pointer;
+        z-index: 8;
+    }
+</style>
+</head>
+
+<body>
+
+<div id="counter">00/20</div>
+
+<div id="frog-container">
+    <img id="frog" src="frog1.png" alt="frog">
+    <a id="mouth-link" href="https://repeataftermeram.github.io/Crashedfrog/">ENTER</a>
+</div>
+
+<!-- Sounds -->
+<audio id="ambient" src="ambient.mp3" loop></audio>
+<audio id="eatSound" src="eat.mp3"></audio>
+
+<script>
+    let score = 0;
+    const maxScore = 20;
+    let mosquitoesCreated = 0;
+
+    const frog = document.getElementById("frog");
+    const counter = document.getElementById("counter");
+    const mouthLink = document.getElementById("mouth-link");
+    const ambient = document.getElementById("ambient");
+    const eatSound = document.getElementById("eatSound");
+
+    ambient.volume = 0.3;
+    eatSound.volume = 0.6;
+
+    document.body.addEventListener("click", () => {
+        ambient.play();
+    }, { once: true });
+
+    function formatScore(n) {
+        return n.toString().padStart(2, "0");
+    }
+
+    function updateCounter() {
+        counter.textContent = `${formatScore(score)}/${maxScore}`;
+    }
+
+    function eatMosquito(m) {
+        if (score >= maxScore) return;
+
+        score++;
+        updateCounter();
+
+        eatSound.currentTime = 0;
+        eatSound.play();
+
+        frog.src = "frog2.png";
+        m.remove();
+
+        setTimeout(() => {
+            if (score < maxScore) {
+                frog.src = "frog1.png";
+            }
+        }, 200);
+
+        if (score === maxScore) {
+            frog.src = "frog2.png";
+            mouthLink.style.display = "block";
+        }
+    }
+
+    function createMosquito() {
+        if (mosquitoesCreated >= maxScore) return;
+
+        mosquitoesCreated++;
+
+        const m = document.createElement("div");
+        m.className = "mosquito";
+
+        const size = 14;
+
+        let x = Math.random() * (window.innerWidth - size);
+        let y = Math.random() * (window.innerHeight - size);
+
+        let dx = (Math.random() < 0.5 ? -1 : 1) * (1 + Math.random());
+        let dy = (Math.random() < 0.5 ? -1 : 1) * (1 + Math.random());
+
+        m.style.left = x + "px";
+        m.style.top = y + "px";
+
+        m.addEventListener("click", () => eatMosquito(m));
+
+        document.body.appendChild(m);
+
+        const move = setInterval(() => {
+            x += dx;
+            y += dy;
+
+            if (x <= 0 || x >= window.innerWidth - size) dx *= -1;
+            if (y <= 0 || y >= window.innerHeight - size) dy *= -1;
+
+            m.style.left = x + "px";
+            m.style.top = y + "px";
+        }, 20);
+    }
+
+    // Crear exactamente 20 mosquitos
+    for (let i = 0; i < maxScore; i++) {
+        setTimeout(createMosquito, i * 400);
+    }
+</script>
+
+</body>
+</html>
